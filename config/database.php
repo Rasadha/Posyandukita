@@ -27,14 +27,14 @@ if (file_exists($env_file)) {
     }
 }
 
-// Konfigurasi Database (Default: MySQL XAMPP lokal, dapat disesuaikan via .env)
-define('DB_DRIVER', getenv('DB_DRIVER') ?: 'mysql');
-define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
-define('DB_PORT', getenv('DB_PORT') ?: '3306');
-define('DB_NAME', getenv('DB_NAME') ?: 'posyandu_kita');
-define('DB_USER', getenv('DB_USER') ?: 'root');
-define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
-define('DB_SSLMODE', getenv('DB_SSLMODE') ?: 'disable');
+// Konfigurasi Database (Membaca dari Environment Variables Render / .env)
+define('DB_DRIVER', getenv('DB_DRIVER') ?: ($_ENV['DB_DRIVER'] ?? 'mysql'));
+define('DB_HOST',   getenv('DB_HOST')   ?: ($_ENV['DB_HOST']   ?? 'localhost'));
+define('DB_PORT',   getenv('DB_PORT')   ?: ($_ENV['DB_PORT']   ?? '3306'));
+define('DB_NAME',   getenv('DB_NAME')   ?: ($_ENV['DB_NAME']   ?? 'posyandu_kita'));
+define('DB_USER',   getenv('DB_USER')   ?: ($_ENV['DB_USER']   ?? 'root'));
+define('DB_PASS',   getenv('DB_PASS') !== false ? getenv('DB_PASS') : ($_ENV['DB_PASS'] ?? ''));
+define('DB_SSLMODE',getenv('DB_SSLMODE')?: ($_ENV['DB_SSLMODE']?? 'disable'));
 
 try {
     if (DB_DRIVER === 'pgsql') {
