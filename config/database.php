@@ -1,0 +1,89 @@
+<?php
+/**
+ * Koneksi Database - Posyandu Kita
+ * Menggunakan PDO dengan Prepared Statements & Real Prepares
+ */
+
+require_once __DIR__ . '/security.php';
+
+// Muat file .env jika tersedia
+$env_file = __DIR__ . '/../.env';
+if (file_exists($env_file)) {
+    $lines = file($env_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#')) {
+            continue;
+        }
+        if (strpos($line, '=') !== false) {
+            list($key, $value) = explode('=', $line, 2);
+            $key = trim($key);
+            $value = trim($value, " \t\n\r\0\x0B\"'");
+            if (!array_key_exists($key, $_ENV)) {
+                putenv("{$key}={$value}");
+                $_ENV[$key] = $value;
+            }
+        }
+    }
+}
+
+// Konfigurasi Database (Default: MySQL XAMPP lokal, dapat disesuaikan via .env)
+define('DB_DRIVER', getenv('DB_DRIVER') ?: 'mysql');
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_PORT', getenv('DB_PORT') ?: '3306');
+define('DB_NAME', getenv('DB_NAME') ?: 'posyandu_kita');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
+define('DB_SSLMODE', getenv('DB_SSLMODE') ?: 'disable');
+
+try {
+    if (DB_DRIVER === 'pgsql') {
+        // Cek apakah ekstensi pdo_pgsql aktif
+        if (!extension_loaded('pdo_pgsql')) {
+            throw new Exception("Ekstensi PHP 'pdo_pgsql' belum diaktifkan. Silakan aktifkan 'extension=pdo_pgsql' di php.ini XAMPP Anda.");
+        }
+
+        $dsn = "pgsql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";sslmode=" . DB_SSLMODE;
+        $pdo = new PDO($dsn, DB_USER, DB_PASS, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+    } else {
+        // Fallback ke MySQL
+        $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+        $pdo = new PDO($dsn, DB_USER, DB_PASS, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+    }
+} catch (Throwable $e) {
+    error_log("Database connection error: " . $e->getMessage());
+    die("<h3>Koneksi Database Gagal</h3><p>" . htmlspecialchars($e->getMessage()) . "</p><p>Periksa kembali konfigurasi di file <code>.env</code> atau <code>config/database.php</code>.</p>");
+}
+
+/**
+ * Helper: Ambil tanggal hari ini (format Y-m-d)
+ */
+function tanggal_hari_ini()
+{
+    return date('Y-m-d');
+}
+
+/**
+ * Helper: Ambil pengaturan dari tabel pengaturan
+ */
+function get_pengaturan($pdo, $kunci, $default = '')
+{
+    try {
+        $stmt = $pdo->prepare("SELECT nilai FROM pengaturan WHERE kunci = ?");
+        $stmt->execute([$kunci]);
+        $row = $stmt->fetch();
+        return $row ? $row['nilai'] : $default;
+    } catch (PDOException $e) {
+        error_log("Error get_pengaturan: " . $e->getMessage());
+        return $default;
+    }
+}
+

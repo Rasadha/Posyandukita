@@ -1,0 +1,5 @@
+.env
+.env copy
+*.log
+.DS_Store
+Thumbs.db

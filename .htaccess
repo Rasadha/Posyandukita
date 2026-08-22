@@ -1,0 +1,39 @@
+# ==============================================================================
+# Keamanan Web Server Apache - Posyandu Kita
+# ==============================================================================
+
+# 1. Matikan Directory Browsing (Mencegah pengunjung melihat struktur isi folder)
+Options -Indexes
+
+# 2. Blokir Akses Langsung ke File Sensitif (database.sql, posyandu_kita.zip, .md, .env, dll)
+<FilesMatch "(^#.*#|\.(bak|config|dist|fla|inc|ini|log|psd|sh|sql|sw[op]|zip|tar|gz|md|env|gitignore|gitattributes))$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# 3. Blokir Akses Langsung ke Folder Konfigurasi
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^config/ - [F,L]
+</IfModule>
+
+# 4. HTTP Security Headers
+<IfModule mod_headers.c>
+    # Mencegah MIME Sniffing
+    Header set X-Content-Type-Options "nosniff"
+
+    # Mencegah Clickjacking (Hanya izinkan frame dari origin yang sama)
+    Header set X-Frame-Options "SAMEORIGIN"
+
+    # XSS Protection
+    Header set X-XSS-Protection "1; mode=block"
+
+    # Referrer Policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Permissions Policy
+    Header set Permissions-Policy "geolocation=(), camera=(), microphone=()"
+</IfModule>
+
+# 5. Nonaktifkan Server Signature
+ServerSignature Off
