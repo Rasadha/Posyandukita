@@ -12,20 +12,22 @@ RUN a2enmod rewrite headers
 # Izinkan .htaccess di folder web root
 RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
 
+# Set ServerName untuk mencegah warning Apache
+RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
+
 # Set direktori kerja
 WORKDIR /var/www/html
 
 # Salin source code project ke container
 COPY . /var/www/html/
 
+# Hapus index.html di root agar index.php selalu menjadi prioritas utama
+RUN rm -f /var/www/html/index.html
+
 # Atur permission file untuk Apache
 RUN chown -R www-data:www-data /var/www/html
 
-# Salin dan siapkan entrypoint script untuk dynamic port Render ($PORT)
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
-
 EXPOSE 80
 
-ENTRYPOINT ["entrypoint.sh"]
-CMD ["apache2-foreground"]
+# Jalankan Apache dengan dynamic port Render ($PORT) langsung tanpa file .sh eksternal
+CMD sh -c "sed -i \"s/80/\${PORT:-80}/g\" /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf && exec apache2-foreground"
