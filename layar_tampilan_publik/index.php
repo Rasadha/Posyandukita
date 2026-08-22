@@ -741,6 +741,34 @@ function escapeHtml(text) {
         .replace(/'/g, '&#039;');
 }
 
+let lastCalledNum = '<?= $nomor_sekarang ?>';
+let publicAudio = null;
+
+function playPublicAudio(nomorInt, namaPeserta = '') {
+    if (!nomorInt) return;
+    try {
+        if (publicAudio) {
+            publicAudio.pause();
+            publicAudio.currentTime = 0;
+        }
+
+        const audioSrc = `../audio/nomor ${nomorInt}.mp3`;
+        publicAudio = new Audio(audioSrc);
+        publicAudio.play().catch(() => {
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                    const text = `Nomor antrean ${String(nomorInt).padStart(3, '0')}${namaPeserta ? ', ' + namaPeserta : ''}, silakan menuju ruang periksa.`;
+                    const u = new SpeechSynthesisUtterance(text);
+                    u.lang = 'id-ID';
+                    u.rate = 0.9;
+                    window.speechSynthesis.speak(u);
+                } catch(e) {}
+            }
+        });
+    } catch (e) {}
+}
+
 // Auto-polling status antrean setiap 3 detik
 async function pollStatus() {
     try {
@@ -758,6 +786,11 @@ async function pollStatus() {
             numEl.textContent = newNumber;
             numEl.classList.add('number-pop');
             setTimeout(() => numEl.classList.remove('number-pop'), 400);
+
+            if (data.sedang_dilayani && lastCalledNum !== newNumber && newNumber !== '---') {
+                playPublicAudio(data.sedang_dilayani.nomor_int, data.sedang_dilayani.nama_peserta || '');
+            }
+            lastCalledNum = newNumber;
         }
         
         if (namePill && nameText) {

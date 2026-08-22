@@ -628,6 +628,50 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
             return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         }
 
+        let currentAudio = null;
+
+        function playAudioNomor(nomorInt, namaPeserta = '') {
+            if (!nomorInt) return;
+            try {
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                }
+
+                const audioSrc = `../audio/nomor ${nomorInt}.mp3`;
+                currentAudio = new Audio(audioSrc);
+
+                currentAudio.play().catch(function(err) {
+                    console.warn('MP3 playback fallback to SpeechSynthesis:', err);
+                    playTtsFallback(nomorInt, namaPeserta);
+                });
+
+                currentAudio.onerror = function() {
+                    console.warn('Audio file not found or failed, fallback to SpeechSynthesis');
+                    playTtsFallback(nomorInt, namaPeserta);
+                };
+            } catch (err) {
+                console.warn('Audio playback error:', err);
+                playTtsFallback(nomorInt, namaPeserta);
+            }
+        }
+
+        function playTtsFallback(nomorInt, namaPeserta = '') {
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                    const formattedNum = String(nomorInt).padStart(3, '0');
+                    const text = `Nomor antrean ${formattedNum}${namaPeserta ? ', ' + namaPeserta : ''}, silakan menuju ruang periksa.`;
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'id-ID';
+                    utterance.rate = 0.9;
+                    window.speechSynthesis.speak(utterance);
+                } catch (e) {
+                    console.warn('TTS error:', e);
+                }
+            }
+        }
+
         async function panggilBerikutnya() {
             try {
                 const r = await fetch('../api/panggil_berikutnya.php', {
@@ -650,13 +694,14 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                     document.getElementById('statusLabel').innerHTML = '<svg class="text-sm" stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><circle cx="9" cy="9" r="4"></circle><path d="M9 15c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm7.76-9.64-1.68 1.69c.84 1.18.84 2.71 0 3.89l1.68 1.69c2.02-2.02 2.02-5.07 0-7.27zM20.07 2l-1.63 1.63c2.77 3.02 2.77 7.56 0 10.74L20.07 16c3.9-3.89 3.91-9.95 0-14z"></path></svg> Sedang Dilayani';
                     document.getElementById('statusLabel').className = 'inline-flex items-center gap-2 bg-primary-container/20 text-on-primary-container px-4 py-2 rounded-full font-label-bold text-label-bold';
                     nomorDilayaniSekarang = d.nomor_int;
-                    playAudioNomor(d.nomor_int);
+                    playAudioNomor(d.nomor_int, d.nama_peserta || '');
                     showToast('Nomor ' + d.nomor + ' sedang dipanggil');
                     refreshDaftarTunggu();
                 } else {
-                    showToast(d.message);
+                    showToast(d.message || 'Tidak ada antrean berikutnya');
                 }
             } catch (e) {
+                console.error(e);
                 showToast('Gagal memanggil antrean');
             }
         }
@@ -671,12 +716,13 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                 });
                 const d = await r.json();
                 if (d.success) {
-                    playAudioNomor(d.nomor_int);
+                    playAudioNomor(d.nomor_int, d.nama_peserta || '');
                     showToast('Memanggil ulang nomor ' + d.nomor);
                 } else {
-                    showToast(d.message);
+                    showToast(d.message || 'Tidak ada nomor yang sedang dilayani');
                 }
             } catch (e) {
+                console.error(e);
                 showToast('Gagal memanggil ulang');
             }
         }
