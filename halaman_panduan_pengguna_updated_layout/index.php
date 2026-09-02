@@ -88,7 +88,7 @@ $nama_posyandu = get_pengaturan($pdo, 'nama_posyandu', 'Posyandu Kita');
                     <div class="font-label-bold text-label-bold text-primary" id="sidebarNamaUser">
                         <?= htmlspecialchars(get_nama_user()) ?>
                     </div>
-                    <div class="font-body-md text-body-md text-sm text-on-surface-variant">Posyandu Central</div>
+                    <div class="font-body-md text-body-md text-sm text-on-surface-variant">Posyandu Tugujaya</div>
                 </div>
             </div>
 

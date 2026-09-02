@@ -81,7 +81,7 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                 <div>
                     <div class="font-label-bold text-label-bold text-primary" id="sidebarNamaUser"><?= htmlspecialchars(get_nama_user()) ?>
                     </div>
-                    <div class="font-body-md text-body-md text-sm text-on-surface-variant">Posyandu Central</div>
+                    <div class="font-body-md text-body-md text-sm text-on-surface-variant">Posyandu Tugujaya</div>
                 </div>
             </div>
             <nav class="flex-1 flex flex-col gap-2">
