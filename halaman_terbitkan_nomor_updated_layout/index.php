@@ -9,6 +9,7 @@ redirect_jika_belum_login('../');
 <head>
     <meta charset="utf-8">
     <meta name="csrf-token" content="<?= get_csrf_token() ?>" />
+    <link rel="icon" href="../images/logo.png" type="image/png">
     <link href="../css/style.css" rel="stylesheet" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>Terbitkan Nomor Antrian - Posyandu Kita</title>
@@ -143,7 +144,7 @@ redirect_jika_belum_login('../');
                     <h2
                         class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mb-2">
                         Terbitkan Nomor Antrian</h2>
-                    <p class="font-body-md text-body-md text-on-surface-variant mb-8">Masukkan nomor antrian manual
+                    <p class="font-body-md text-body-md text-on-surface-variant mb-8">Masukkan nomor antrian manual (Nomor 1 sampai 50)
                         untuk menerbitkan tiket peserta posyandu baru ke dalam sistem.</p>
                     <form class="flex flex-col gap-6 items-center w-full" id="issueForm"
                         onsubmit="event.preventDefault(); terbitkanNomor();">
@@ -152,8 +153,9 @@ redirect_jika_belum_login('../');
                             <div class="relative">
                                 <input
                                     class="w-full h-24 text-center text-[4rem] font-bold text-primary bg-surface-container-low border-2 border-outline-variant rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline-variant"
-                                    id="queueNumber" max="999" min="1" placeholder="00" required="" type="number">
+                                    id="queueNumber" max="50" min="1" placeholder="01" required="" type="number">
                             </div>
+                            <span class="text-xs text-on-surface-variant mt-1.5 block">Batas nomor: 01 - 50</span>
                         </div>
                         <div class="w-full max-w-sm">
                             <input
@@ -165,9 +167,15 @@ redirect_jika_belum_login('../');
                             class="w-full max-w-sm flex items-center justify-between p-4 bg-amber-500/10 border-2 border-amber-500/30 rounded-xl hover:border-amber-500/60 transition-colors">
                             <label for="isPrioritas"
                                 class="flex items-center gap-3 cursor-pointer select-none text-left">
-                                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-xs">P</span>
-                                <span class="font-label-bold text-label-bold text-on-surface">Antrean Prioritas (Naik
-                                    Duluan)</span>
+                                <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-sm shrink-0">
+                                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M7 2v11h3v9l7-12h-4l3-8z"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <span class="font-label-bold text-label-bold text-on-surface block">Antrean Prioritas</span>
+                                    <span class="text-xs text-on-surface-variant">Lansia, ibu hamil, atau balita (naik duluan)</span>
+                                </div>
                             </label>
                             <input type="checkbox" id="isPrioritas" class="w-6 h-6 accent-amber-600 cursor-pointer">
                         </div>
@@ -176,7 +184,11 @@ redirect_jika_belum_login('../');
                             class="w-full max-w-sm flex items-center justify-between p-4 bg-teal-500/10 border-2 border-teal-500/30 rounded-xl hover:border-teal-500/60 transition-colors">
                             <label for="isLangsungSelesai"
                                 class="flex items-center gap-3 cursor-pointer select-none text-left">
-                                <span class="text-2xl">🔇</span>
+                                <span class="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-xs">
+                                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>
+                                    </svg>
+                                </span>
                                 <div>
                                     <span class="font-label-bold text-label-bold text-on-surface block">Langsung
                                         Selesai</span>
@@ -491,6 +503,14 @@ redirect_jika_belum_login('../');
             const isLS = document.getElementById('isLangsungSelesai').checked ? '1' : '0';
             const e = document.getElementById('errorMessage');
             e.classList.add('hidden');
+
+            const numVal = parseInt(n, 10);
+            if (isNaN(numVal) || numVal < 1 || numVal > 50) {
+                e.textContent = 'Nomor antrean harus antara 1 sampai 50.';
+                e.classList.remove('hidden');
+                return;
+            }
+
             try {
                 const f = new FormData();
                 f.append('nomor', n);

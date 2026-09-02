@@ -24,8 +24,8 @@ $nama = !empty($nama_raw) ? sanitize_text($nama_raw, 100) : null;
 $is_prioritas = (!empty($_POST['is_prioritas']) && ($_POST['is_prioritas'] === '1' || $_POST['is_prioritas'] === 1 || $_POST['is_prioritas'] === 'true')) ? 1 : 0;
 $langsung_selesai = (!empty($_POST['langsung_selesai']) && ($_POST['langsung_selesai'] === '1' || $_POST['langsung_selesai'] === 1 || $_POST['langsung_selesai'] === 'true')) ? true : false;
 
-if (!$nomor || $nomor < 1 || $nomor > 999) {
-    api_error('Nomor antrean tidak valid (harus berupa angka 1 - 999).', 400);
+if (!$nomor || $nomor < 1 || $nomor > 50) {
+    api_error('Nomor antrean tidak valid (harus berupa angka 1 - 50).', 400);
 }
 
 $hari_ini = tanggal_hari_ini();

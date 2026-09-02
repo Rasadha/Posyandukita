@@ -44,6 +44,7 @@ $jam_operasional = get_pengaturan($pdo, 'jam_operasional', '08.00 - 16.00 WIB');
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
     <title>Layar Antrean Publik - <?= htmlspecialchars($nama_posyandu) ?></title>
+    <link rel="icon" href="../images/logo.png" type="image/png">
     <link href="../css/style.css" rel="stylesheet" />
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
@@ -762,7 +763,7 @@ $jam_operasional = get_pengaturan($pdo, 'jam_operasional', '08.00 - 16.00 WIB');
                             <div class="queue-row <?= $isPrioritas ? 'priority' : '' ?>">
                                 <div class="queue-left-info">
                                     <div class="order-badge <?= $isPrioritas ? 'priority' : ($i === 0 ? 'first' : '') ?>">
-                                        <?= $isPrioritas ? 'P' : ($i + 1) ?>
+                                        <?= $isPrioritas ? '<svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l3-8z"/></svg>' : ($i + 1) ?>
                                     </div>
                                     <div class="queue-meta">
                                         <span
@@ -774,7 +775,7 @@ $jam_operasional = get_pengaturan($pdo, 'jam_operasional', '08.00 - 16.00 WIB');
                                 </div>
                                 <div>
                                     <?php if ($isPrioritas): ?>
-                                        <span class="queue-state-badge badge-urgent">Prioritas</span>
+                                        <span class="queue-state-badge badge-urgent"><svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><path d="M7 2v11h3v9l7-12h-4l3-8z"/></svg>Prioritas</span>
                                     <?php elseif ($i === 0): ?>
                                         <span class="queue-state-badge badge-bersiap">Bersiap</span>
                                     <?php else: ?>
@@ -944,7 +945,7 @@ $jam_operasional = get_pengaturan($pdo, 'jam_operasional', '08.00 - 16.00 WIB');
                             const isPrioritas = item.is_prioritas === 1 || item.is_prioritas === true;
                             const orderClass = isPrioritas ? 'priority' : (i === 0 ? 'first' : '');
                             const badgeHtml = isPrioritas
-                                ? '<span class="queue-state-badge badge-urgent">Prioritas</span>'
+                                ? '<span class="queue-state-badge badge-urgent"><svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><path d="M7 2v11h3v9l7-12h-4l3-8z"/></svg>Prioritas</span>'
                                 : (i === 0
                                     ? '<span class="queue-state-badge badge-bersiap">Bersiap</span>'
                                     : '<span class="queue-state-badge badge-menunggu">Menunggu</span>');
@@ -956,7 +957,7 @@ $jam_operasional = get_pengaturan($pdo, 'jam_operasional', '08.00 - 16.00 WIB');
                     <div class="${rowClass}">
                         <div class="queue-left-info">
                             <div class="order-badge ${orderClass}">
-                                ${isPrioritas ? 'P' : (i + 1)}
+                                ${isPrioritas ? '<svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l3-8z"/></svg>' : (i + 1)}
                             </div>
                             <div class="queue-meta">
                                 <span class="queue-num-text">${escapeHtml(item.nomor)}</span>

@@ -14,6 +14,7 @@ $daftar_selesai = $stmt->fetchAll();
 <head>
     <meta charset="utf-8">
     <meta name="csrf-token" content="<?= get_csrf_token() ?>" />
+    <link rel="icon" href="../images/logo.png" type="image/png">
     <link href="../css/style.css" rel="stylesheet" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>Reaktivasi Nomor Antrian - Posyandu Kita</title>

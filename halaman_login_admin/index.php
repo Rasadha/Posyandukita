@@ -53,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <head>
     <meta charset="utf-8" />
+    <link rel="icon" href="../images/logo.png" type="image/png">
     <link href="../css/style.css" rel="stylesheet" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Masuk Admin Posyandu Kita</title>
