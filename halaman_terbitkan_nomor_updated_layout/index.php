@@ -165,7 +165,7 @@ redirect_jika_belum_login('../');
                             class="w-full max-w-sm flex items-center justify-between p-4 bg-amber-500/10 border-2 border-amber-500/30 rounded-xl hover:border-amber-500/60 transition-colors">
                             <label for="isPrioritas"
                                 class="flex items-center gap-3 cursor-pointer select-none text-left">
-                                <span class="text-2xl">⚡</span>
+                                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-xs">P</span>
                                 <span class="font-label-bold text-label-bold text-on-surface">Antrean Prioritas (Naik
                                     Duluan)</span>
                             </label>
@@ -508,9 +508,9 @@ redirect_jika_belum_login('../');
                 if (d.success) {
                     let label = 'Nomor ' + d.nomor;
                     if (d.langsung_selesai) {
-                        label += ' 🔇 Langsung Selesai';
+                        label += ' (Langsung Selesai)';
                     } else if (isP === '1') {
-                        label += ' (PRIORITAS ⚡)';
+                        label += ' (PRIORITAS)';
                     }
                     label += ' Berhasil Diterbitkan';
                     document.getElementById('successText').textContent = label;

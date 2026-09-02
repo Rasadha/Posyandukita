@@ -168,7 +168,7 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                             <?= $nomor_sekarang ?></div>
                         <div id="namaSekarang"
                             class="font-headline-md text-headline-md text-on-surface mb-3 font-semibold <?= $nama_sekarang ? '' : 'hidden' ?>">
-                            👤 <?= htmlspecialchars($nama_sekarang) ?></div>
+                            <?= htmlspecialchars($nama_sekarang) ?></div>
                         <div id="statusLabel"
                             class="inline-flex items-center gap-2 <?= $sedang_dilayani ? 'bg-primary-container/20 text-on-primary-container' : 'bg-surface-variant/50 text-on-surface-variant' ?> px-4 py-2 rounded-full font-label-bold text-label-bold">
                             <svg class="text-sm" stroke="currentColor" fill="currentColor" stroke-width="0"
@@ -300,18 +300,15 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                                     <div class="flex items-center gap-2">
                                         <?php if ($isP): ?>
                                             <span
-                                                class="bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-label-bold flex items-center gap-1 shadow-sm">⚡
-                                                Prioritas</span>
+                                                class="bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-label-bold flex items-center gap-1 shadow-sm">Prioritas</span>
                                             <button onclick="setPrioritas(<?= $item['id'] ?>, 0)" title="Batalkan prioritas"
-                                                class="px-2.5 py-1 rounded-lg border border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 text-xs font-label-bold transition-all">Batal
-                                                ⚡</button>
+                                                class="px-2.5 py-1 rounded-lg border border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 text-xs font-label-bold transition-all">Batal Prioritas</button>
                                         <?php else: ?>
                                             <span
                                                 class="bg-surface-variant/50 text-on-surface-variant px-3 py-1 rounded-full text-xs font-label-bold">Menunggu</span>
                                             <button onclick="setPrioritas(<?= $item['id'] ?>, 1)"
                                                 title="Jadikan prioritas urgent (naik duluan)"
-                                                class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500 text-amber-800 hover:text-white dark:text-amber-300 font-label-bold text-xs flex items-center gap-1 transition-all active:scale-95">⚡
-                                                Prioritas</button>
+                                                class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500 text-amber-800 hover:text-white dark:text-amber-300 font-label-bold text-xs flex items-center gap-1 transition-all active:scale-95">Prioritas</button>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -685,7 +682,7 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                     document.getElementById('nomorSekarang').textContent = d.nomor;
                     const namaEl = document.getElementById('namaSekarang');
                     if (d.nama_peserta) {
-                        namaEl.textContent = '👤 ' + d.nama_peserta;
+                        namaEl.textContent = d.nama_peserta;
                         namaEl.classList.remove('hidden');
                     } else {
                         namaEl.textContent = '';
@@ -780,7 +777,7 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                 if (d.sedang_dilayani) {
                     nomorSekarangEl.textContent = d.sedang_dilayani.nomor;
                     if (d.sedang_dilayani.nama_peserta) {
-                        namaSekarangEl.textContent = '👤 ' + d.sedang_dilayani.nama_peserta;
+                        namaSekarangEl.textContent = d.sedang_dilayani.nama_peserta;
                         namaSekarangEl.classList.remove('hidden');
                     } else {
                         namaSekarangEl.textContent = '';
@@ -814,11 +811,11 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                         const borderClass = isP ? 'border-amber-500 bg-amber-500/5 shadow-sm' : 'border-outline-variant/30';
                         const numBg = isP ? 'bg-amber-500 text-white font-bold' : 'bg-surface-container text-on-surface';
                         const badge = isP
-                            ? '<span class="bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-label-bold flex items-center gap-1 shadow-sm">⚡ Prioritas</span>'
+                            ? '<span class="bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-label-bold flex items-center gap-1 shadow-sm">Prioritas</span>'
                             : '<span class="bg-surface-variant/50 text-on-surface-variant px-3 py-1 rounded-full text-xs font-label-bold">Menunggu</span>';
                         const btnAction = isP
-                            ? `<button onclick="setPrioritas(${parseInt(i.id, 10)}, 0)" title="Batalkan prioritas" class="px-2.5 py-1 rounded-lg border border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 text-xs font-label-bold transition-all">Batal ⚡</button>`
-                            : `<button onclick="setPrioritas(${parseInt(i.id, 10)}, 1)" title="Jadikan prioritas urgent (naik duluan)" class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500 text-amber-800 hover:text-white dark:text-amber-300 font-label-bold text-xs flex items-center gap-1 transition-all active:scale-95">⚡ Prioritas</button>`;
+                            ? `<button onclick="setPrioritas(${parseInt(i.id, 10)}, 0)" title="Batalkan prioritas" class="px-2.5 py-1 rounded-lg border border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 text-xs font-label-bold transition-all">Batal Prioritas</button>`
+                            : `<button onclick="setPrioritas(${parseInt(i.id, 10)}, 1)" title="Jadikan prioritas urgent (naik duluan)" class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500 text-amber-800 hover:text-white dark:text-amber-300 font-label-bold text-xs flex items-center gap-1 transition-all active:scale-95">Prioritas</button>`;
                         const namaHtml = i.nama_peserta ? `<p class="text-sm text-on-surface-variant font-medium">${escapeHtml(i.nama_peserta)}</p>` : '';
 
                         return `<div class="bg-surface-container-lowest border ${borderClass} rounded-xl p-4 flex items-center justify-between hover:border-primary/50 transition-colors">

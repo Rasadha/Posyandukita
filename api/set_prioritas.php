@@ -47,7 +47,7 @@ try {
 
     $nomor_formatted = str_pad($item['nomor_antrian'], 3, '0', STR_PAD_LEFT);
     $msg = $new_priority 
-        ? "Nomor {$nomor_formatted} berhasil dijadikan PRIORITAS URGENT (naik duluan) ⚡" 
+        ? "Nomor {$nomor_formatted} berhasil dijadikan PRIORITAS URGENT (naik duluan)" 
         : "Prioritas nomor {$nomor_formatted} telah dinonaktifkan.";
 
     api_success([
