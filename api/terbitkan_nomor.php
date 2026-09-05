@@ -31,41 +31,53 @@ if (!$nomor || $nomor < 1 || $nomor > 50) {
 $hari_ini = tanggal_hari_ini();
 
 try {
-    // Cek apakah nomor sudah aktif (menunggu/dilayani) hari ini
+    // Cek apakah nomor sudah ada dalam antrean hari ini
     $stmt = $pdo->prepare("
-        SELECT id, status FROM antrian 
+        SELECT id, nomor_antrian, status, nama_peserta FROM antrian 
         WHERE nomor_antrian = ? AND tanggal = ?
     ");
     $stmt->execute([$nomor, $hari_ini]);
     $existing = $stmt->fetch();
 
     if ($existing) {
+        $nomorFormatted = str_pad($nomor, 3, '0', STR_PAD_LEFT);
         if (in_array($existing['status'], ['menunggu', 'dilayani'])) {
             echo json_encode([
                 'success' => false, 
-                'message' => 'Nomor ' . $nomor . ' sedang aktif dalam antrean hari ini.'
+                'nomor' => $nomorFormatted,
+                'status_antrian' => $existing['status'],
+                'message' => 'Nomor ' . $nomorFormatted . ' sedang aktif dalam antrean saat ini.'
             ]);
             exit;
         }
-        // Nomor ada tapi statusnya selesai/dilewati — hapus dulu supaya bisa dipakai ulang
-        $stmt = $pdo->prepare("DELETE FROM antrian WHERE id = ?");
-        $stmt->execute([$existing['id']]);
+
+        // Status selesai atau dilewati: Nomor sudah berada di daftar Reaktivasi
+        echo json_encode([
+            'success' => false,
+            'is_reaktivasi' => true,
+            'id_antrian' => (int)$existing['id'],
+            'nomor' => $nomorFormatted,
+            'status_antrian' => $existing['status'],
+            'message' => 'Nomor ' . $nomorFormatted . ' sudah selesai/dilewati hari ini dan berada di menu Reaktivasi. Tidak dapat diterbitkan ulang kecuali saat reset antrean harian.'
+        ]);
+        exit;
     }
 
-    // Insert nomor baru
+    // Insert nomor baru dengan waktu real-time (WIB)
+    $waktu_sekarang = date('Y-m-d H:i:s');
     if ($langsung_selesai) {
         // Langsung selesai — tidak masuk antrian aktif, tidak bersuara
         $stmt = $pdo->prepare("
-            INSERT INTO antrian (nomor_antrian, nama_peserta, is_prioritas, status, waktu_selesai, tanggal) 
-            VALUES (?, ?, ?, 'selesai', NOW(), ?)
+            INSERT INTO antrian (nomor_antrian, nama_peserta, is_prioritas, status, waktu_daftar, waktu_selesai, tanggal) 
+            VALUES (?, ?, ?, 'selesai', ?, ?, ?)
         ");
-        $stmt->execute([$nomor, $nama, $is_prioritas, $hari_ini]);
+        $stmt->execute([$nomor, $nama, $is_prioritas, $waktu_sekarang, $waktu_sekarang, $hari_ini]);
     } else {
         $stmt = $pdo->prepare("
-            INSERT INTO antrian (nomor_antrian, nama_peserta, is_prioritas, status, tanggal) 
-            VALUES (?, ?, ?, 'menunggu', ?)
+            INSERT INTO antrian (nomor_antrian, nama_peserta, is_prioritas, status, waktu_daftar, tanggal) 
+            VALUES (?, ?, ?, 'menunggu', ?, ?)
         ");
-        $stmt->execute([$nomor, $nama, $is_prioritas, $hari_ini]);
+        $stmt->execute([$nomor, $nama, $is_prioritas, $waktu_sekarang, $hari_ini]);
     }
 
     // Hitung total antrean menunggu

@@ -36,21 +36,23 @@ try {
     $next = $stmt->fetch();
 
     if ($next) {
+        $waktu_sekarang = date('Y-m-d H:i:s');
+
         // 2. Set nomor yang sedang dilayani sebelumnya → selesai
         $stmt = $pdo->prepare("
             UPDATE antrian 
-            SET status = 'selesai', waktu_selesai = NOW() 
+            SET status = 'selesai', waktu_selesai = ? 
             WHERE status = 'dilayani' AND tanggal = ?
         ");
-        $stmt->execute([$hari_ini]);
+        $stmt->execute([$waktu_sekarang, $hari_ini]);
 
         // 3. Set nomor berikutnya → dilayani
         $stmt = $pdo->prepare("
             UPDATE antrian 
-            SET status = 'dilayani', waktu_panggil = NOW() 
+            SET status = 'dilayani', waktu_panggil = ? 
             WHERE id = ?
         ");
-        $stmt->execute([$next['id']]);
+        $stmt->execute([$waktu_sekarang, $next['id']]);
 
         $pdo->commit();
 

@@ -2,6 +2,37 @@
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/auth.php';
 redirect_jika_belum_login('../');
+
+$hari_ini = tanggal_hari_ini();
+$stmt = $pdo->prepare("SELECT id, nomor_antrian, status, nama_peserta FROM antrian WHERE tanggal = ? ORDER BY nomor_antrian ASC");
+$stmt->execute([$hari_ini]);
+$antrian_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$status_map = [];
+$nomor_reaktivasi_list = [];
+$total_aktif = 0;
+$total_reaktivasi = 0;
+
+foreach ($antrian_list as $row) {
+    $num = (int)$row['nomor_antrian'];
+    $st = $row['status'];
+    $status_map[$num] = [
+        'id' => (int)$row['id'],
+        'status' => $st,
+        'nama' => $row['nama_peserta'] ?? ''
+    ];
+    if (in_array($st, ['menunggu', 'dilayani'])) {
+        $total_aktif++;
+    } elseif (in_array($st, ['selesai', 'dilewati'])) {
+        $total_reaktivasi++;
+        $nomor_reaktivasi_list[] = [
+            'id' => (int)$row['id'],
+            'nomor' => str_pad($num, 3, '0', STR_PAD_LEFT),
+            'nama' => $row['nama_peserta'] ?? ''
+        ];
+    }
+}
+$total_tersedia = 50 - count($status_map);
 ?>
 <!DOCTYPE html>
 <html lang="id" style="">
@@ -156,6 +187,8 @@ redirect_jika_belum_login('../');
                                     id="queueNumber" max="50" min="1" placeholder="01" required="" type="number">
                             </div>
                             <span class="text-xs text-on-surface-variant mt-1.5 block">Batas nomor: 01 - 50</span>
+                            <!-- Live Hint Deteksi Status Nomor (Tersedia / Aktif / Masuk Reaktivasi) -->
+                            <div id="numberStatusHint" class="hidden mt-2 text-left"></div>
                         </div>
                         <div class="w-full max-w-sm">
                             <input
@@ -200,6 +233,7 @@ redirect_jika_belum_login('../');
                                 class="w-6 h-6 accent-teal-600 cursor-pointer">
                         </div>
                         <button
+                            id="btnSubmitTerbitkan"
                             class="w-full max-w-sm h-14 bg-primary hover:bg-primary-container text-on-primary font-label-bold text-label-bold rounded-full transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
                             type="submit">
                             <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24"
@@ -222,6 +256,44 @@ redirect_jika_belum_login('../');
                             </svg>
                             Hapus Nomor
                         </button>
+
+                        <!-- Ringkasan Status Nomor Hari Ini -->
+                        <div class="w-full max-w-sm mt-2 p-4 rounded-xl bg-surface-container-low border border-outline-variant/40 text-left">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-label-bold text-xs text-on-surface">Status Nomor Hari Ini</span>
+                                <span class="text-[11px] text-on-surface-variant font-medium">Rentang: 1 - 50</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                                <div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-800">
+                                    <div class="font-bold text-base" id="statTersedia"><?= $total_tersedia ?></div>
+                                    <div class="text-[11px] opacity-80">Tersedia</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800">
+                                    <div class="font-bold text-base" id="statAktif"><?= $total_aktif ?></div>
+                                    <div class="text-[11px] opacity-80">Aktif</div>
+                                </div>
+                                <a href="../halaman_reaktivasi_nomor/index.php" class="p-2 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-800 hover:bg-blue-500/20 transition-colors block" title="Buka menu Reaktivasi Nomor">
+                                    <div class="font-bold text-base" id="statReaktivasi"><?= $total_reaktivasi ?></div>
+                                    <div class="text-[11px] opacity-80">Reaktivasi ↗</div>
+                                </a>
+                            </div>
+                            <?php if (!empty($nomor_reaktivasi_list)): ?>
+                            <div class="mt-3 pt-3 border-t border-outline-variant/30" id="reaktivasiListBlock">
+                                <div class="text-[11px] text-on-surface-variant mb-1.5 flex items-center justify-between">
+                                    <span>Nomor di Reaktivasi (tidak bisa diterbitkan ulang):</span>
+                                    <a href="../halaman_reaktivasi_nomor/index.php" class="text-secondary font-bold hover:underline">Semua</a>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto" id="reaktivasiChips">
+                                    <?php foreach ($nomor_reaktivasi_list as $nr): ?>
+                                    <a href="../halaman_reaktivasi_nomor/index.php" title="Nomor <?= $nr['nomor'] ?> berada di Reaktivasi (Klik untuk buka)" 
+                                       class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs font-mono font-bold border border-blue-200 hover:bg-blue-100 transition-colors">
+                                        <?= $nr['nomor'] ?>
+                                    </a>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                            <?php endif; ?>
+                        </div>
                     </form>
                     <!-- Success Message -->
                     <div class="hidden absolute inset-0 bg-surface-container-lowest/95 backdrop-blur-sm flex flex-col items-center justify-center p-8 z-10 transition-opacity duration-300"
@@ -496,6 +568,83 @@ redirect_jika_belum_login('../');
             }
         }
 
+        let statusMapHariIni = <?= json_encode($status_map) ?>;
+
+        const queueInput = document.getElementById('queueNumber');
+        const hintBox = document.getElementById('numberStatusHint');
+        const btnSubmit = document.getElementById('btnSubmitTerbitkan');
+
+        function checkNumberStatus(val) {
+            if (!hintBox) return;
+            const n = parseInt(val, 10);
+            if (isNaN(n) || n < 1 || n > 50) {
+                hintBox.className = 'hidden';
+                hintBox.innerHTML = '';
+                if (btnSubmit) {
+                    btnSubmit.disabled = false;
+                    btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+                return;
+            }
+
+            const formattedNum = String(n).padStart(3, '0');
+            const data = statusMapHariIni[n];
+
+            if (data && (data.status === 'selesai' || data.status === 'dilewati')) {
+                // Masuk ke Reaktivasi: Tolak penerbitan manual
+                hintBox.className = 'mt-2.5 p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-900 text-left';
+                hintBox.innerHTML = `
+                    <div class="flex items-start gap-2.5">
+                        <svg class="text-blue-700 shrink-0 mt-0.5" width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        <div class="flex-1">
+                            <div class="font-bold text-xs text-blue-900">Nomor ${formattedNum} Masuk Daftar Reaktivasi</div>
+                            <p class="text-[11px] text-blue-700 mt-0.5">Nomor ini sudah selesai/dilewati hari ini dan <strong>tidak dapat diterbitkan ulang</strong>. Aktifkan kembali lewat menu Reaktivasi jika peserta hadir.</p>
+                            <a href="../halaman_reaktivasi_nomor/index.php" class="inline-flex items-center gap-1 mt-2 px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-md text-[11px] font-bold transition-all shadow-sm">
+                                Buka Menu Reaktivasi Nomor →
+                            </a>
+                        </div>
+                    </div>
+                `;
+                if (btnSubmit) {
+                    btnSubmit.disabled = true;
+                    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            } else if (data && (data.status === 'menunggu' || data.status === 'dilayani')) {
+                // Sedang aktif dalam antrean
+                hintBox.className = 'mt-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 text-left';
+                hintBox.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <svg class="text-amber-700 shrink-0 mt-0.5" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                        <div class="flex-1">
+                            <div class="font-bold text-xs text-amber-900">Nomor ${formattedNum} Sedang Aktif</div>
+                            <p class="text-[11px] text-amber-800 mt-0.5">Nomor ini saat ini berstatus <strong>${data.status}</strong> dalam antrean hari ini.</p>
+                        </div>
+                    </div>
+                `;
+                if (btnSubmit) {
+                    btnSubmit.disabled = true;
+                    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            } else {
+                // Tersedia untuk diterbitkan
+                hintBox.className = 'mt-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 text-xs flex items-center gap-1.5';
+                hintBox.innerHTML = `
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    <span>Nomor <strong>${formattedNum}</strong> tersedia untuk diterbitkan</span>
+                `;
+                if (btnSubmit) {
+                    btnSubmit.disabled = false;
+                    btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        if (queueInput) {
+            queueInput.addEventListener('input', function() {
+                checkNumberStatus(this.value);
+            });
+        }
+
         async function terbitkanNomor() {
             const n = document.getElementById('queueNumber').value;
             const nm = document.getElementById('namaPeserta').value;
@@ -509,6 +658,15 @@ redirect_jika_belum_login('../');
                 e.textContent = 'Nomor antrean harus antara 1 sampai 50.';
                 e.classList.remove('hidden');
                 return;
+            }
+
+            // Validasi lokal sebelum kirim ke server
+            if (statusMapHariIni[numVal]) {
+                const st = statusMapHariIni[numVal].status;
+                if (st === 'selesai' || st === 'dilewati') {
+                    checkNumberStatus(numVal);
+                    return;
+                }
             }
 
             try {
@@ -526,6 +684,23 @@ redirect_jika_belum_login('../');
                 });
                 const d = await r.json();
                 if (d.success) {
+                    // Update cache status lokal
+                    statusMapHariIni[numVal] = {
+                        status: isLS === '1' ? 'selesai' : 'menunggu',
+                        nama: nm
+                    };
+
+                    // Update counter ringkasan jika ada
+                    const statTersedia = document.getElementById('statTersedia');
+                    const statAktif = document.getElementById('statAktif');
+                    const statReaktivasi = document.getElementById('statReaktivasi');
+                    if (statTersedia) statTersedia.textContent = Math.max(0, parseInt(statTersedia.textContent || '0') - 1);
+                    if (isLS === '1') {
+                        if (statReaktivasi) statReaktivasi.textContent = parseInt(statReaktivasi.textContent || '0') + 1;
+                    } else {
+                        if (statAktif) statAktif.textContent = parseInt(statAktif.textContent || '0') + 1;
+                    }
+
                     let label = 'Nomor ' + d.nomor;
                     if (d.langsung_selesai) {
                         label += ' (Langsung Selesai)';
@@ -536,7 +711,22 @@ redirect_jika_belum_login('../');
                     document.getElementById('successText').textContent = label;
                     document.getElementById('successMessage').classList.remove('hidden');
                 } else {
-                    e.textContent = d.message;
+                    if (d.is_reaktivasi) {
+                        e.innerHTML = `
+                            <div class="flex items-start gap-2 text-left">
+                                <svg class="text-error shrink-0 mt-0.5" width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                                <div>
+                                    <div class="font-bold">${d.message}</div>
+                                    <p class="text-xs mt-1 opacity-90">Nomor ini tidak bisa diterbitkan ulang kecuali saat reset antrean harian.</p>
+                                    <a href="../halaman_reaktivasi_nomor/index.php" class="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1.5 bg-primary text-on-primary rounded-lg text-xs font-bold hover:bg-primary-container transition-all">
+                                        Buka Menu Reaktivasi Nomor →
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        e.textContent = d.message;
+                    }
                     e.classList.remove('hidden');
                 }
             } catch (err) {
@@ -552,6 +742,7 @@ redirect_jika_belum_login('../');
             document.getElementById('isLangsungSelesai').checked = false;
             document.getElementById('successMessage').classList.add('hidden');
             document.getElementById('errorMessage').classList.add('hidden');
+            checkNumberStatus('');
             document.getElementById('queueNumber').focus();
         }
     </script>

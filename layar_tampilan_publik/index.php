@@ -841,7 +841,7 @@ $jam_operasional = get_pengaturan($pdo, 'jam_operasional', '08.00 - 16.00 WIB');
         let lastCalledNum = '<?= $nomor_sekarang ?>';
         let publicAudio = null;
 
-        function playPublicAudio(nomorInt, namaPeserta = '') {
+        function playPublicAudio(nomorInt) {
             if (!nomorInt) return;
             try {
                 if (publicAudio) {
@@ -851,17 +851,9 @@ $jam_operasional = get_pengaturan($pdo, 'jam_operasional', '08.00 - 16.00 WIB');
 
                 const audioSrc = `../audio/nomor ${nomorInt}.mp3`;
                 publicAudio = new Audio(audioSrc);
-                publicAudio.play().catch(() => {
-                    if ('speechSynthesis' in window) {
-                        try {
-                            window.speechSynthesis.cancel();
-                            const text = `Nomor antrean ${String(nomorInt).padStart(3, '0')}${namaPeserta ? ', ' + namaPeserta : ''}, silakan menuju ruang periksa.`;
-                            const u = new SpeechSynthesisUtterance(text);
-                            u.lang = 'id-ID';
-                            u.rate = 0.9;
-                            window.speechSynthesis.speak(u);
-                        } catch (e) { }
-                    }
+                publicAudio.play().catch((err) => {
+                    // Autoplay diblokir browser atau file tidak tersedia, diam tanpa memutar suara robot
+                    console.log('Audio playback info:', err);
                 });
             } catch (e) { }
         }
@@ -885,7 +877,7 @@ $jam_operasional = get_pengaturan($pdo, 'jam_operasional', '08.00 - 16.00 WIB');
                     setTimeout(() => numEl.classList.remove('number-pop'), 400);
 
                     if (data.sedang_dilayani && lastCalledNum !== newNumber && newNumber !== '---') {
-                        playPublicAudio(data.sedang_dilayani.nomor_int, data.sedang_dilayani.nama_peserta || '');
+                        playPublicAudio(data.sedang_dilayani.nomor_int);
                     }
                     lastCalledNum = newNumber;
                 }

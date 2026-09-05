@@ -403,16 +403,22 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
             <!-- Header Modal -->
             <div class="p-6 pb-4 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
-                        🔐
+                    <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
                     </div>
                     <div>
                         <h2 class="font-headline-md text-base font-bold text-on-surface">Pengaturan Akun & Password</h2>
                         <p class="text-xs text-on-surface-variant">Ubah nama profil atau perbarui password admin</p>
                     </div>
                 </div>
-                <button onclick="closePasswordModal()" class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-high">
-                    ✕
+                <button type="button" onclick="closePasswordModal()" class="text-on-surface-variant hover:text-on-surface p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" title="Tutup">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
                 </button>
             </div>
 
@@ -423,15 +429,24 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                 <div>
                     <label class="block font-label-bold text-xs text-on-surface-variant mb-1">Nama Lengkap Petugas</label>
                     <input type="text" id="editNamaLengkap" value="<?= htmlspecialchars(get_nama_user()) ?>" 
-                        class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none" required />
+                        class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" required />
                 </div>
 
                 <div>
                     <label class="block font-label-bold text-xs text-on-surface-variant mb-1">Password Saat Ini <span class="text-error">*</span></label>
                     <div class="relative">
                         <input type="password" id="inputPassLama" placeholder="Masukkan password saat ini"
-                            class="w-full h-11 px-3 pr-10 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none" required />
-                        <button type="button" onclick="togglePassVis('inputPassLama', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-xs select-none">👁️</button>
+                            style="padding-right: 40px;"
+                            class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" required />
+                        <button type="button" onclick="togglePassVis('inputPassLama', this)" 
+                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5;"
+                            class="text-on-surface-variant hover:text-on-surface transition-colors"
+                            title="Tampilkan password">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
@@ -439,8 +454,17 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                     <label class="block font-label-bold text-xs text-on-surface-variant mb-1">Password Baru (Minimal 6 karakter) <span class="text-error">*</span></label>
                     <div class="relative">
                         <input type="password" id="inputPassBaru" placeholder="Masukkan password baru" minlength="6"
-                            class="w-full h-11 px-3 pr-10 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none" required />
-                        <button type="button" onclick="togglePassVis('inputPassBaru', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-xs select-none">👁️</button>
+                            style="padding-right: 40px;"
+                            class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" required />
+                        <button type="button" onclick="togglePassVis('inputPassBaru', this)" 
+                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5;"
+                            class="text-on-surface-variant hover:text-on-surface transition-colors"
+                            title="Tampilkan password">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
@@ -448,8 +472,17 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                     <label class="block font-label-bold text-xs text-on-surface-variant mb-1">Konfirmasi Password Baru <span class="text-error">*</span></label>
                     <div class="relative">
                         <input type="password" id="inputPassKonfirmasi" placeholder="Ulangi password baru" minlength="6"
-                            class="w-full h-11 px-3 pr-10 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none" required />
-                        <button type="button" onclick="togglePassVis('inputPassKonfirmasi', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-xs select-none">👁️</button>
+                            style="padding-right: 40px;"
+                            class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" required />
+                        <button type="button" onclick="togglePassVis('inputPassKonfirmasi', this)" 
+                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5;"
+                            class="text-on-surface-variant hover:text-on-surface transition-colors"
+                            title="Tampilkan password">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
@@ -509,13 +542,25 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
     <script>
         let nomorDilayaniSekarang = <?= $sedang_dilayani ? intval($sedang_dilayani['nomor_antrian']) : 'null' ?>;
 
+        const EYE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+        const EYE_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+
         function openPasswordModal() {
             const m = document.getElementById('passwordModal');
             const alertBox = document.getElementById('passAlertBox');
             if (alertBox) alertBox.className = 'hidden';
-            document.getElementById('inputPassLama').value = '';
-            document.getElementById('inputPassBaru').value = '';
-            document.getElementById('inputPassKonfirmasi').value = '';
+            ['inputPassLama', 'inputPassBaru', 'inputPassKonfirmasi'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.value = '';
+                    el.type = 'password';
+                    const btn = el.nextElementSibling;
+                    if (btn) {
+                        btn.innerHTML = EYE_SVG;
+                        btn.title = 'Tampilkan password';
+                    }
+                }
+            });
             m.style.display = 'flex';
         }
 
@@ -528,10 +573,12 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
             if (!input) return;
             if (input.type === 'password') {
                 input.type = 'text';
-                btn.textContent = '🙈';
+                btn.innerHTML = EYE_OFF_SVG;
+                btn.title = 'Sembunyikan password';
             } else {
                 input.type = 'password';
-                btn.textContent = '👁️';
+                btn.innerHTML = EYE_SVG;
+                btn.title = 'Tampilkan password';
             }
         }
 
@@ -634,7 +681,7 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
 
         let currentAudio = null;
 
-        function playAudioNomor(nomorInt, namaPeserta = '') {
+        function playAudioNomor(nomorInt) {
             if (!nomorInt) return;
             try {
                 if (currentAudio) {
@@ -646,33 +693,10 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                 currentAudio = new Audio(audioSrc);
 
                 currentAudio.play().catch(function(err) {
-                    console.warn('MP3 playback fallback to SpeechSynthesis:', err);
-                    playTtsFallback(nomorInt, namaPeserta);
+                    console.log('Audio playback info:', err);
                 });
-
-                currentAudio.onerror = function() {
-                    console.warn('Audio file not found or failed, fallback to SpeechSynthesis');
-                    playTtsFallback(nomorInt, namaPeserta);
-                };
             } catch (err) {
-                console.warn('Audio playback error:', err);
-                playTtsFallback(nomorInt, namaPeserta);
-            }
-        }
-
-        function playTtsFallback(nomorInt, namaPeserta = '') {
-            if ('speechSynthesis' in window) {
-                try {
-                    window.speechSynthesis.cancel();
-                    const formattedNum = String(nomorInt).padStart(3, '0');
-                    const text = `Nomor antrean ${formattedNum}${namaPeserta ? ', ' + namaPeserta : ''}, silakan menuju ruang periksa.`;
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'id-ID';
-                    utterance.rate = 0.9;
-                    window.speechSynthesis.speak(utterance);
-                } catch (e) {
-                    console.warn('TTS error:', e);
-                }
+                console.log('Audio playback error:', err);
             }
         }
 
@@ -698,7 +722,7 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                     document.getElementById('statusLabel').innerHTML = '<svg class="text-sm" stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><circle cx="9" cy="9" r="4"></circle><path d="M9 15c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm7.76-9.64-1.68 1.69c.84 1.18.84 2.71 0 3.89l1.68 1.69c2.02-2.02 2.02-5.07 0-7.27zM20.07 2l-1.63 1.63c2.77 3.02 2.77 7.56 0 10.74L20.07 16c3.9-3.89 3.91-9.95 0-14z"></path></svg> Sedang Dilayani';
                     document.getElementById('statusLabel').className = 'inline-flex items-center gap-2 bg-primary-container/20 text-on-primary-container px-4 py-2 rounded-full font-label-bold text-label-bold';
                     nomorDilayaniSekarang = d.nomor_int;
-                    playAudioNomor(d.nomor_int, d.nama_peserta || '');
+                    playAudioNomor(d.nomor_int);
                     showToast('Nomor ' + d.nomor + ' sedang dipanggil');
                     refreshDaftarTunggu();
                 } else {
@@ -720,7 +744,7 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                 });
                 const d = await r.json();
                 if (d.success) {
-                    playAudioNomor(d.nomor_int, d.nama_peserta || '');
+                    playAudioNomor(d.nomor_int);
                     showToast('Memanggil ulang nomor ' + d.nomor);
                 } else {
                     showToast(d.message || 'Tidak ada nomor yang sedang dilayani');
@@ -829,7 +853,7 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
                     <div class="flex items-center gap-4">
                         <div class="w-16 h-16 ${numBg} flex items-center justify-center rounded-lg font-headline-md text-headline-md">${escapeHtml(i.nomor)}</div>
                         <div>
-                            <p class="font-label-bold text-label-bold text-on-surface">${new Date(i.waktu_daftar).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</p>
+                            <p class="font-label-bold text-label-bold text-on-surface">${escapeHtml(i.jam_daftar || formatJam(i.waktu_daftar))}</p>
                             ${namaHtml}
                         </div>
                     </div>
@@ -865,6 +889,15 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
             } catch (e) {
                 showToast('Gagal: ' + e.message);
             }
+        }
+
+        function formatJam(str) {
+            if (!str) return '-';
+            const parts = str.split(' ');
+            if (parts.length === 2) {
+                return parts[1].substring(0, 5);
+            }
+            return str;
         }
 
         // Auto polling setiap 3 detik agar selalu sinkron dengan database

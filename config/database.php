@@ -36,6 +36,9 @@ define('DB_USER',   getenv('DB_USER')   ?: ($_ENV['DB_USER']   ?? 'root'));
 define('DB_PASS',   getenv('DB_PASS') !== false ? getenv('DB_PASS') : ($_ENV['DB_PASS'] ?? ''));
 define('DB_SSLMODE',getenv('DB_SSLMODE')?: ($_ENV['DB_SSLMODE']?? 'disable'));
 
+// Pastikan timezone PHP selalu Waktu Indonesia Barat (WIB / GMT+7)
+date_default_timezone_set('Asia/Jakarta');
+
 try {
     if (DB_DRIVER === 'pgsql') {
         // Cek apakah ekstensi pdo_pgsql aktif
@@ -49,6 +52,7 @@ try {
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
+        $pdo->exec("SET timezone = 'Asia/Jakarta'");
     } else {
         // Fallback ke MySQL
         $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
@@ -57,6 +61,7 @@ try {
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
+        $pdo->exec("SET time_zone = '+07:00'");
     }
 } catch (Throwable $e) {
     error_log("Database connection error: " . $e->getMessage());

@@ -44,12 +44,13 @@ try {
     }
 
     // Update status ke menunggu
+    $waktu_sekarang = date('Y-m-d H:i:s');
     $stmt = $pdo->prepare("
         UPDATE antrian 
-        SET status = 'menunggu', waktu_panggil = NULL, waktu_selesai = NULL, waktu_daftar = NOW()
+        SET status = 'menunggu', waktu_panggil = NULL, waktu_selesai = NULL, waktu_daftar = ?
         WHERE id = ?
     ");
-    $stmt->execute([$id]);
+    $stmt->execute([$waktu_sekarang, $id]);
 
     api_success([
         'message' => 'Nomor ' . str_pad($antrian['nomor_antrian'], 3, '0', STR_PAD_LEFT) . ' berhasil direaktivasi',

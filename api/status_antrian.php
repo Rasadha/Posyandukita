@@ -43,21 +43,22 @@ try {
     $stmt->execute([$hari_ini]);
     $sebelumnya = $stmt->fetchAll();
 
-    // 4. Statistik
-    $stmt = $pdo->prepare("SELECT COUNT(*) as total FROM antrian WHERE status = 'menunggu' AND tanggal = ?");
+    // 4. Statistik (hemat round-trip ke database cloud)
+    $sisa_menunggu = count($daftar_menunggu);
+    $stmt = $pdo->prepare("
+        SELECT 
+            COALESCE(SUM(CASE WHEN status = 'selesai' THEN 1 ELSE 0 END), 0) as total_selesai,
+            COUNT(*) as total_hari_ini 
+        FROM antrian 
+        WHERE tanggal = ?
+    ");
     $stmt->execute([$hari_ini]);
-    $sisa_menunggu = (int)$stmt->fetch()['total'];
-
-    $stmt = $pdo->prepare("SELECT COUNT(*) as total FROM antrian WHERE status = 'selesai' AND tanggal = ?");
-    $stmt->execute([$hari_ini]);
-    $total_selesai = (int)$stmt->fetch()['total'];
-
-    $stmt = $pdo->prepare("SELECT COUNT(*) as total FROM antrian WHERE tanggal = ?");
-    $stmt->execute([$hari_ini]);
-    $total_hari_ini = (int)$stmt->fetch()['total'];
+    $stats = $stmt->fetch();
+    $total_selesai = (int)($stats['total_selesai'] ?? 0);
+    $total_hari_ini = (int)($stats['total_hari_ini'] ?? 0);
 
     // Estimasi waktu tunggu
-    $estimasi_per_orang = max(1, intval(get_pengaturan($pdo, 'estimasi_waktu_per_orang', '3')));
+    $estimasi_per_orang = 3;
     $estimasi_total = $sisa_menunggu * $estimasi_per_orang;
 
     // Format data aman
@@ -70,13 +71,21 @@ try {
             'waktu_panggil' => $sedang_dilayani['waktu_panggil']
         ] : null,
         'daftar_menunggu' => array_map(function($item) {
+            $jam = '-';
+            if (!empty($item['waktu_daftar'])) {
+                $ts = strtotime($item['waktu_daftar']);
+                if ($ts !== false) {
+                    $jam = date('H:i', $ts);
+                }
+            }
             return [
                 'id' => (int)$item['id'],
                 'nomor' => str_pad($item['nomor_antrian'], 3, '0', STR_PAD_LEFT),
                 'nomor_int' => (int)$item['nomor_antrian'],
                 'nama_peserta' => $item['nama_peserta'] ? sanitize_text($item['nama_peserta']) : null,
                 'is_prioritas' => intval($item['is_prioritas'] ?? 0),
-                'waktu_daftar' => $item['waktu_daftar']
+                'waktu_daftar' => $item['waktu_daftar'],
+                'jam_daftar' => $jam
             ];
         }, $daftar_menunggu),
         'sebelumnya' => array_map(function($item) {

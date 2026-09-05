@@ -180,7 +180,6 @@ $daftar_selesai = $stmt->fetchAll();
                                     d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z">
                                 </path>
                             </svg>
-                        </button>
                     </div>
                     <div class="text-sm font-label-bold text-on-surface-variant w-full sm:w-auto text-right">
                         Menampilkan <span id="countVisible"
@@ -672,6 +671,106 @@ $daftar_selesai = $stmt->fetchAll();
         modal.addEventListener('click', (e) => {
             if (e.target === modal) closeModal();
         });
+
+        // Background polling silent setiap 3 detik (sama persis seperti layar_tampilan_publik tanpa ubah UI)
+        let lastReaktivasiHash = '';
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        async function pollReaktivasi() {
+            if (currentId !== null) return;
+
+            try {
+                const res = await fetch('../api/daftar_reaktivasi.php');
+                const result = await res.json();
+                if (!result.success) return;
+
+                const newHash = JSON.stringify(result.data);
+                if (newHash === lastReaktivasiHash) return;
+                lastReaktivasiHash = newHash;
+
+                renderReaktivasiSilent(result.data);
+            } catch (e) {}
+        }
+
+        function renderReaktivasiSilent(items) {
+            const grid = document.getElementById('gridReaktivasi');
+            const countEl = document.getElementById('countVisible');
+            if (!grid) return;
+
+            if (!items || items.length === 0) {
+                grid.innerHTML = `
+                    <div id="noSearchResult" class="hidden col-span-full bg-surface-container-lowest rounded-xl p-12 border border-outline-variant flex flex-col items-center justify-center text-center">
+                        <svg class="text-6xl text-outline mb-4" stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg>
+                        <h3 class="font-headline-md text-headline-md text-on-surface">Tidak Ditemukan</h3>
+                        <p class="text-on-surface-variant max-w-md mt-2">Tidak ada nomor antrean atau nama peserta yang cocok dengan kata kunci pencarian.</p>
+                    </div>
+                    <div class="col-span-full bg-surface-container-lowest rounded-xl p-12 border border-outline-variant flex flex-col items-center justify-center text-center">
+                        <svg class="text-6xl text-outline mb-4" stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0V0z"></path><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5a2 2 0 0 0-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"></path></svg>
+                        <h3 class="font-headline-md text-headline-md text-on-surface">Tidak Ada Nomor</h3>
+                        <p class="text-on-surface-variant max-w-md mt-2">Saat ini tidak ada nomor antrian dengan status selesai yang perlu direaktivasi.</p>
+                    </div>
+                `;
+                if (countEl) countEl.textContent = '0';
+                return;
+            }
+
+            let cardsHtml = `
+                <div id="noSearchResult" class="hidden col-span-full bg-surface-container-lowest rounded-xl p-12 border border-outline-variant flex flex-col items-center justify-center text-center">
+                    <svg class="text-6xl text-outline mb-4" stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg>
+                    <h3 class="font-headline-md text-headline-md text-on-surface">Tidak Ditemukan</h3>
+                    <p class="text-on-surface-variant max-w-md mt-2">Tidak ada nomor antrean atau nama peserta yang cocok dengan kata kunci pencarian.</p>
+                </div>
+            `;
+
+            items.forEach(item => {
+                const namaEscaped = escapeHtml(item.nama_peserta);
+                const statusBadge = item.status === 'selesai' ? 'Selesai' : 'Dilewati';
+                cardsHtml += `
+                    <div class="card-reaktivasi bg-surface-container-lowest rounded-xl p-6 border border-outline-variant shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between h-full relative overflow-hidden group"
+                        id="card-${item.id}"
+                        data-nomor="${item.nomor} ${item.nomor_int}"
+                        data-nama="${escapeHtml(item.nama_peserta.toLowerCase())}">
+                        <div class="absolute -right-8 -top-8 w-24 h-24 bg-surface-container rounded-full opacity-50 group-hover:bg-primary-container transition-colors duration-500"></div>
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="bg-tertiary-container text-on-tertiary rounded-lg px-3 py-1 font-label-bold text-sm inline-flex items-center gap-1">
+                                    <svg class="text-[16px]" stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg">
+                                        <path fill="none" d="M0 0h24v24H0z"></path>
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"></path>
+                                    </svg> ${statusBadge}
+                                </div>
+                            </div>
+                            <div class="flex items-end gap-2 mb-2">
+                                <span class="font-headline-lg text-headline-lg text-on-surface text-5xl">${item.nomor}</span>
+                            </div>
+                            <p class="text-on-surface-variant mb-6 text-sm">Waktu selesai: ${item.waktu_selesai}<br>${item.nama_peserta ? 'Peserta Posyandu: <strong class="text-on-surface">' + namaEscaped + '</strong>' : ''}</p>
+                        </div>
+                        <button class="w-full bg-primary text-on-primary font-label-bold text-label-bold h-[56px] rounded-lg flex items-center justify-center gap-2 hover:bg-on-primary-fixed-variant transition-colors active:scale-95 duration-150 z-10 relative shadow-sm cursor-pointer"
+                            onclick="openModal(${item.id}, '${item.nomor}')">
+                            <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg">
+                                <path fill="none" d="M0 0h24v24H0V0z"></path>
+                                <path d="M12 5V2L8 6l4 4V7c3.31 0 6 2.69 6 6 0 2.97-2.17 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93 0-4.42-3.58-8-8-8zM6 13c0-1.65.67-3.15 1.76-4.24L6.34 7.34A8.014 8.014 0 0 0 4 13c0 4.08 3.05 7.44 7 7.93v-2.02c-2.83-.48-5-2.94-5-5.91z"></path>
+                            </svg>
+                            Aktifkan Kembali
+                        </button>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = cardsHtml;
+            filterCards();
+        }
+
+        setInterval(pollReaktivasi, 3000);
     </script>
 </body>
 
