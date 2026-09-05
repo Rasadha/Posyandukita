@@ -396,12 +396,12 @@ $nama_sekarang = ($sedang_dilayani && !empty($sedang_dilayani['nama_peserta'])) 
     </div>
 
     <!-- Modal Ganti Password & Profil -->
-    <div class="fixed inset-0 bg-on-background/40 backdrop-blur-sm z-[120] hidden items-center justify-center p-4"
-        id="passwordModal" style="display:none">
-        <div class="bg-surface-container-lowest rounded-2xl w-full max-w-md shadow-xl border border-outline-variant transform transition-all duration-200 overflow-hidden"
-            id="passwordModalContent">
+    <div class="fixed inset-0 bg-on-background/40 backdrop-blur-sm hidden items-center justify-center p-4"
+        id="passwordModal" style="display:none; z-index: 9999;">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-outline-variant transform transition-all duration-200 overflow-hidden relative"
+            id="passwordModalContent" style="background-color: #ffffff; z-index: 10000;">
             <!-- Header Modal -->
-            <div class="p-6 pb-4 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low">
+            <div class="p-6 pb-4 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low" style="background-color: #f1f4f5;">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

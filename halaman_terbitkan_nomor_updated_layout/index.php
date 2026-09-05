@@ -9,30 +9,14 @@ $stmt->execute([$hari_ini]);
 $antrian_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $status_map = [];
-$nomor_reaktivasi_list = [];
-$total_aktif = 0;
-$total_reaktivasi = 0;
-
 foreach ($antrian_list as $row) {
     $num = (int)$row['nomor_antrian'];
-    $st = $row['status'];
     $status_map[$num] = [
         'id' => (int)$row['id'],
-        'status' => $st,
+        'status' => $row['status'],
         'nama' => $row['nama_peserta'] ?? ''
     ];
-    if (in_array($st, ['menunggu', 'dilayani'])) {
-        $total_aktif++;
-    } elseif (in_array($st, ['selesai', 'dilewati'])) {
-        $total_reaktivasi++;
-        $nomor_reaktivasi_list[] = [
-            'id' => (int)$row['id'],
-            'nomor' => str_pad($num, 3, '0', STR_PAD_LEFT),
-            'nama' => $row['nama_peserta'] ?? ''
-        ];
-    }
 }
-$total_tersedia = 50 - count($status_map);
 ?>
 <!DOCTYPE html>
 <html lang="id" style="">
@@ -256,44 +240,6 @@ $total_tersedia = 50 - count($status_map);
                             </svg>
                             Hapus Nomor
                         </button>
-
-                        <!-- Ringkasan Status Nomor Hari Ini -->
-                        <div class="w-full max-w-sm mt-2 p-4 rounded-xl bg-surface-container-low border border-outline-variant/40 text-left">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="font-label-bold text-xs text-on-surface">Status Nomor Hari Ini</span>
-                                <span class="text-[11px] text-on-surface-variant font-medium">Rentang: 1 - 50</span>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                                <div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-800">
-                                    <div class="font-bold text-base" id="statTersedia"><?= $total_tersedia ?></div>
-                                    <div class="text-[11px] opacity-80">Tersedia</div>
-                                </div>
-                                <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800">
-                                    <div class="font-bold text-base" id="statAktif"><?= $total_aktif ?></div>
-                                    <div class="text-[11px] opacity-80">Aktif</div>
-                                </div>
-                                <a href="../halaman_reaktivasi_nomor/index.php" class="p-2 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-800 hover:bg-blue-500/20 transition-colors block" title="Buka menu Reaktivasi Nomor">
-                                    <div class="font-bold text-base" id="statReaktivasi"><?= $total_reaktivasi ?></div>
-                                    <div class="text-[11px] opacity-80">Reaktivasi ↗</div>
-                                </a>
-                            </div>
-                            <?php if (!empty($nomor_reaktivasi_list)): ?>
-                            <div class="mt-3 pt-3 border-t border-outline-variant/30" id="reaktivasiListBlock">
-                                <div class="text-[11px] text-on-surface-variant mb-1.5 flex items-center justify-between">
-                                    <span>Nomor di Reaktivasi (tidak bisa diterbitkan ulang):</span>
-                                    <a href="../halaman_reaktivasi_nomor/index.php" class="text-secondary font-bold hover:underline">Semua</a>
-                                </div>
-                                <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto" id="reaktivasiChips">
-                                    <?php foreach ($nomor_reaktivasi_list as $nr): ?>
-                                    <a href="../halaman_reaktivasi_nomor/index.php" title="Nomor <?= $nr['nomor'] ?> berada di Reaktivasi (Klik untuk buka)" 
-                                       class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs font-mono font-bold border border-blue-200 hover:bg-blue-100 transition-colors">
-                                        <?= $nr['nomor'] ?>
-                                    </a>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                            <?php endif; ?>
-                        </div>
                     </form>
                     <!-- Success Message -->
                     <div class="hidden absolute inset-0 bg-surface-container-lowest/95 backdrop-blur-sm flex flex-col items-center justify-center p-8 z-10 transition-opacity duration-300"
@@ -379,39 +325,57 @@ $total_tersedia = 50 - count($status_map);
     </footer>
 
     <!-- Modal Ganti Password & Profil -->
-    <div class="fixed inset-0 bg-on-background/40 backdrop-blur-sm z-[120] hidden items-center justify-center p-4"
-        id="passwordModal" style="display:none">
-        <div class="bg-surface-container-lowest rounded-2xl w-full max-w-md shadow-xl border border-outline-variant transform transition-all duration-200 overflow-hidden"
-            id="passwordModalContent">
-            <div class="p-6 pb-4 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low">
+    <div class="fixed inset-0 bg-on-background/40 backdrop-blur-sm hidden items-center justify-center p-4"
+        id="passwordModal" style="display:none; z-index: 9999;">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-outline-variant transform transition-all duration-200 overflow-hidden relative"
+            id="passwordModalContent" style="background-color: #ffffff; z-index: 10000;">
+            <!-- Header Modal -->
+            <div class="p-6 pb-4 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low" style="background-color: #f1f4f5;">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
-                        🔐
+                    <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
                     </div>
                     <div>
                         <h2 class="font-headline-md text-base font-bold text-on-surface">Pengaturan Akun & Password</h2>
                         <p class="text-xs text-on-surface-variant">Ubah nama profil atau perbarui password admin</p>
                     </div>
                 </div>
-                <button onclick="closePasswordModal()" class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-high">
-                    ✕
+                <button type="button" onclick="closePasswordModal()" class="text-on-surface-variant hover:text-on-surface p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" title="Tutup">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
                 </button>
             </div>
+
+            <!-- Form Body -->
             <form id="formGantiPassword" onsubmit="event.preventDefault(); submitPasswordChange();" class="p-6 flex flex-col gap-4">
                 <div id="passAlertBox" class="hidden p-3 rounded-lg text-xs font-medium"></div>
 
                 <div>
                     <label class="block font-label-bold text-xs text-on-surface-variant mb-1">Nama Lengkap Petugas</label>
                     <input type="text" id="editNamaLengkap" value="<?= htmlspecialchars(get_nama_user()) ?>" 
-                        class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none" required />
+                        class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" required />
                 </div>
 
                 <div>
                     <label class="block font-label-bold text-xs text-on-surface-variant mb-1">Password Saat Ini <span class="text-error">*</span></label>
                     <div class="relative">
                         <input type="password" id="inputPassLama" placeholder="Masukkan password saat ini"
-                            class="w-full h-11 px-3 pr-10 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none" required />
-                        <button type="button" onclick="togglePassVis('inputPassLama', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-xs select-none">👁️</button>
+                            style="padding-right: 40px;"
+                            class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" required />
+                        <button type="button" onclick="togglePassVis('inputPassLama', this)" 
+                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5;"
+                            class="text-on-surface-variant hover:text-on-surface transition-colors"
+                            title="Tampilkan password">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
@@ -419,8 +383,17 @@ $total_tersedia = 50 - count($status_map);
                     <label class="block font-label-bold text-xs text-on-surface-variant mb-1">Password Baru (Minimal 6 karakter) <span class="text-error">*</span></label>
                     <div class="relative">
                         <input type="password" id="inputPassBaru" placeholder="Masukkan password baru" minlength="6"
-                            class="w-full h-11 px-3 pr-10 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none" required />
-                        <button type="button" onclick="togglePassVis('inputPassBaru', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-xs select-none">👁️</button>
+                            style="padding-right: 40px;"
+                            class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" required />
+                        <button type="button" onclick="togglePassVis('inputPassBaru', this)" 
+                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5;"
+                            class="text-on-surface-variant hover:text-on-surface transition-colors"
+                            title="Tampilkan password">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
@@ -428,8 +401,17 @@ $total_tersedia = 50 - count($status_map);
                     <label class="block font-label-bold text-xs text-on-surface-variant mb-1">Konfirmasi Password Baru <span class="text-error">*</span></label>
                     <div class="relative">
                         <input type="password" id="inputPassKonfirmasi" placeholder="Ulangi password baru" minlength="6"
-                            class="w-full h-11 px-3 pr-10 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none" required />
-                        <button type="button" onclick="togglePassVis('inputPassKonfirmasi', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-xs select-none">👁️</button>
+                            style="padding-right: 40px;"
+                            class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" required />
+                        <button type="button" onclick="togglePassVis('inputPassKonfirmasi', this)" 
+                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5;"
+                            class="text-on-surface-variant hover:text-on-surface transition-colors"
+                            title="Tampilkan password">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
@@ -440,6 +422,11 @@ $total_tersedia = 50 - count($status_map);
                     </button>
                     <button type="submit" id="btnSimpanPassword"
                         class="px-6 h-10 rounded-lg font-label-bold text-sm bg-primary text-on-primary hover:bg-primary/90 transition-all flex items-center gap-2 shadow-sm">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
                         <span>Simpan Password</span>
                     </button>
                 </div>
@@ -455,6 +442,9 @@ $total_tersedia = 50 - count($status_map);
     </div>
 
     <script>
+        const EYE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+        const EYE_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+
         function getCsrfToken() {
             return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         }
@@ -474,9 +464,18 @@ $total_tersedia = 50 - count($status_map);
             const m = document.getElementById('passwordModal');
             const alertBox = document.getElementById('passAlertBox');
             if (alertBox) alertBox.className = 'hidden';
-            document.getElementById('inputPassLama').value = '';
-            document.getElementById('inputPassBaru').value = '';
-            document.getElementById('inputPassKonfirmasi').value = '';
+            ['inputPassLama', 'inputPassBaru', 'inputPassKonfirmasi'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.value = '';
+                    el.type = 'password';
+                    const btn = el.nextElementSibling;
+                    if (btn) {
+                        btn.innerHTML = EYE_SVG;
+                        btn.title = 'Tampilkan password';
+                    }
+                }
+            });
             m.style.display = 'flex';
         }
 
@@ -489,10 +488,12 @@ $total_tersedia = 50 - count($status_map);
             if (!input) return;
             if (input.type === 'password') {
                 input.type = 'text';
-                btn.textContent = '🙈';
+                btn.innerHTML = EYE_OFF_SVG;
+                btn.title = 'Sembunyikan password';
             } else {
                 input.type = 'password';
-                btn.textContent = '👁️';
+                btn.innerHTML = EYE_SVG;
+                btn.title = 'Tampilkan password';
             }
         }
 
