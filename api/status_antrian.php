@@ -58,7 +58,7 @@ try {
     $total_hari_ini = (int)($stats['total_hari_ini'] ?? 0);
 
     // Estimasi waktu tunggu
-    $estimasi_per_orang = 3;
+    $estimasi_per_orang = intval(get_pengaturan($pdo, 'estimasi_waktu_per_orang', '3'));
     $estimasi_total = $sisa_menunggu * $estimasi_per_orang;
 
     // Format data aman

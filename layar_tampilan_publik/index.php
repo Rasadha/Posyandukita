@@ -687,7 +687,7 @@ $jam_operasional = get_pengaturan($pdo, 'jam_operasional', '08.00 - 16.00 WIB');
 
                         <div class="hero-big-number" id="currentNumber"><?= $nomor_sekarang ?></div>
 
-                        <div class="patient-pill <?= $nama_sekarang ? '' : 'style="display:none;"' ?>" id="currentName">
+                        <div class="patient-pill" <?= $nama_sekarang ? '' : 'style="display:none;"' ?> id="currentName">
                             <span id="currentNameText"><?= htmlspecialchars($nama_sekarang) ?></span>
                         </div>
 

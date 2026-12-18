@@ -28,13 +28,13 @@ if (file_exists($env_file)) {
 }
 
 // Konfigurasi Database (Membaca dari Environment Variables Render / .env)
-define('DB_DRIVER', getenv('DB_DRIVER') ?: ($_ENV['DB_DRIVER'] ?? 'mysql'));
-define('DB_HOST',   getenv('DB_HOST')   ?: ($_ENV['DB_HOST']   ?? 'localhost'));
-define('DB_PORT',   getenv('DB_PORT')   ?: ($_ENV['DB_PORT']   ?? '3306'));
-define('DB_NAME',   getenv('DB_NAME')   ?: ($_ENV['DB_NAME']   ?? 'posyandu_kita'));
-define('DB_USER',   getenv('DB_USER')   ?: ($_ENV['DB_USER']   ?? 'root'));
+define('DB_DRIVER', trim((string)(getenv('DB_DRIVER') ?: ($_ENV['DB_DRIVER'] ?? 'mysql'))));
+define('DB_HOST',   trim((string)(getenv('DB_HOST')   ?: ($_ENV['DB_HOST']   ?? 'localhost'))));
+define('DB_PORT',   trim((string)(getenv('DB_PORT')   ?: ($_ENV['DB_PORT']   ?? '3306'))));
+define('DB_NAME',   trim((string)(getenv('DB_NAME')   ?: ($_ENV['DB_NAME']   ?? 'posyandu_kita'))));
+define('DB_USER',   trim((string)(getenv('DB_USER')   ?: ($_ENV['DB_USER']   ?? 'root'))));
 define('DB_PASS',   getenv('DB_PASS') !== false ? getenv('DB_PASS') : ($_ENV['DB_PASS'] ?? ''));
-define('DB_SSLMODE',getenv('DB_SSLMODE')?: ($_ENV['DB_SSLMODE']?? 'disable'));
+define('DB_SSLMODE',trim((string)(getenv('DB_SSLMODE')?: ($_ENV['DB_SSLMODE']?? 'disable'))));
 
 // Pastikan timezone PHP selalu Waktu Indonesia Barat (WIB / GMT+7)
 date_default_timezone_set('Asia/Jakarta');
@@ -65,7 +65,15 @@ try {
     }
 } catch (Throwable $e) {
     error_log("Database connection error: " . $e->getMessage());
-    die("<h3>Koneksi Database Gagal</h3><p>" . htmlspecialchars($e->getMessage()) . "</p><p>Periksa kembali konfigurasi di file <code>.env</code> atau <code>config/database.php</code>.</p>");
+    $is_api = isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/api/') !== false;
+    if ($is_api) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'message' => 'Koneksi database gagal. Silakan periksa konfigurasi server.']);
+        exit;
+    }
+    http_response_code(500);
+    die("<h3>Koneksi Database Gagal</h3><p>Tidak dapat terhubung ke server database. Periksa kembali konfigurasi di file <code>.env</code> atau Environment Variables pada layanan hosting Anda.</p>");
 }
 
 /**

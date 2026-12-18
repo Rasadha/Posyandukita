@@ -449,6 +449,16 @@ foreach ($antrian_list as $row) {
             return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         }
 
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         function showToast(msg) {
             const t = document.getElementById('toast');
             document.getElementById('toastMessage').textContent = msg;
@@ -520,6 +530,7 @@ foreach ($antrian_list as $row) {
                 return;
             }
 
+            const origBtnHtml = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = '<span>Menyimpan...</span>';
 
@@ -555,7 +566,7 @@ foreach ($antrian_list as $row) {
                 showAlertBox('Terjadi kesalahan jaringan atau server.', 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<span>Simpan Password</span>';
+                btn.innerHTML = origBtnHtml;
             }
         }
 
@@ -717,7 +728,7 @@ foreach ($antrian_list as $row) {
                             <div class="flex items-start gap-2 text-left">
                                 <svg class="text-error shrink-0 mt-0.5" width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
                                 <div>
-                                    <div class="font-bold">${d.message}</div>
+                                    <div class="font-bold">${escapeHtml(d.message)}</div>
                                     <p class="text-xs mt-1 opacity-90">Nomor ini tidak bisa diterbitkan ulang kecuali saat reset antrean harian.</p>
                                     <a href="../halaman_reaktivasi_nomor/index.php" class="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1.5 bg-primary text-on-primary rounded-lg text-xs font-bold hover:bg-primary-container transition-all">
                                         Buka Menu Reaktivasi Nomor →
